@@ -435,6 +435,9 @@ button {
   font-weight: 650;
   font-size: 16px;
 }
+.row.del { width: 100%; text-align: left; }
+.row.del .main { flex: 1; }
+.row.del .t, .row.del .s { display: block; color: var(--danger); }
 .link.red {
   color: var(--danger);
 }
@@ -2624,6 +2627,28 @@ function setWeight(date, kg){
   sortWeights(S.weights); enqueue("setWeight", {date, kg});
 }
 
+/* Von vorne anfangen: Trainings, Gewicht und Zielgewicht weg, der Plan bleibt und zählt ab heute.
+   Läuft nicht über die Warteschlange, damit das Löschen nie unbemerkt später nachgeholt wird. */
+function askReset(){
+  if (S.draft) { toast("Beende oder verwirf zuerst dein offenes Training."); return; }
+  if (hasServer() && (S.outbox.length || S.sync !== "ok")) { toast("Warte, bis oben „Synchron“ steht."); refresh(); return; }
+  ask({q:"Von vorne anfangen?", p:`${pl(S.sessions.length, "Training", "Trainings")}, ${pl(S.weights.length, "Gewichtseintrag", "Gewichtseinträge")} und dein Zielgewicht werden gelöscht. Dein Plan bleibt.${hasServer() ? " Vorher wird in deiner Google-Tabelle eine Sicherung angelegt." : ""}`, yes:"Alles löschen", go: resetAll});
+}
+async function resetAll(){
+  const st = Object.assign(clone(S.settings), {targetWeight: null, goal: null, planSince: iso(new Date()), planLog: [], renames: [], gone: {}});
+  let data = {settings: st, sessions: [], weights: []};
+  if (hasServer()) {
+    const lock = on => { $("#main").inert = $("#nav").inert = on; };
+    ops++; lock(true); setSync("busy"); toast("Sicherung wird angelegt …");
+    try { data = await call("resetAll", st); }
+    catch (e) { lock(false); toast("Keine Bestätigung von Google. Prüf, ob deine Werte noch da sind."); refresh(); return; }
+    lock(false); setSync("ok");
+  } else { S.outbox = []; lsSet("kb-outbox", S.outbox); }
+  ops++; applyServer(data);
+  Object.assign(S, {modal: null, exPick: null, wEdit: null, weigh: false, selDay: null, weekOff: 0, histAll: false, wAll: false});
+  setView("heute"); toast("Alles gelöscht. Viel Erfolg beim Neustart!");
+}
+
 /* ============ derived ============ */
 const weekKey = ws => iso(ws);
 const weekMode = ws => S.settings.weekModes[weekKey(ws)] === "away" ? "away" : "regular";
@@ -2861,7 +2886,7 @@ function vModal(){
     if (w) return wrap("Gewicht", esc(parse(w.date).toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long", year:"numeric"})), `<div class="group" style="margin-top:14px"><div class="row"><label class="main t" for="w-edit">Gewogen</label><input class="inp n" id="w-edit" inputmode="decimal" autocomplete="off" style="width:96px;text-align:right" value="${esc(String(w.kg).replace(".", ","))}"><span class="s">kg</span></div></div>
       <div class="foot"><button class="btn" data-act="w-save">Speichern</button><button class="link red" data-act="w-del">Eintrag löschen</button></div>`);
   }
-  return wrap("Einstellungen", "", `<h3>Gewichtsziel</h3>${goalRows()}<h3>Training</h3>${timerRows()}`);
+  return wrap("Einstellungen", "", `<h3>Gewichtsziel</h3>${goalRows()}<h3>Training</h3>${timerRows()}<h3>Daten</h3><div class="group"><button class="row del" data-act="reset"><span class="main"><span class="t">Von vorne anfangen</span><span class="s">Löscht Trainings, Gewicht und Ziel</span></span></button></div>`);
 }
 /* Übungen nach Einheit gruppiert; jede steht nur einmal, bei der ersten Einheit, in der sie vorkommt */
 /* add: Übung ins offene Training holen. Dann auch Cardio, ohne die schon enthaltenen und mit „neu anlegen“. */
@@ -3427,6 +3452,7 @@ document.addEventListener("click", e => {
     case "go-ex": goTo(exI); S.sheet = false; render(); window.scrollTo(0, 0); break;
     case "sheet": S.sheet = S.sheetAnim = true; render(); break;
     case "sheet-close": closeSheet(); break;
+    case "reset": askReset(); break;
     case "modal": S.modal = t.dataset.m; S.sheet = false; S.sheetAnim = true; render(); break;
     case "pick-unit": S.pick = {m: S.planWeek, day: t.dataset.day, slot: +t.dataset.slot}; S.modal = "unit"; S.sheetAnim = true; render(); break;
     case "unit-set": {
