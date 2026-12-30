@@ -2415,10 +2415,6 @@ function vHeute(){
   out += S.weigh ? `<div class="weigh"><input class="inp n" id="w-input" inputmode="decimal" autocomplete="off" placeholder="z. B. 72,4" aria-label="Gewicht heute in kg" value="${tw ? esc(String(tw.kg).replace(".", ",")) : ""}"><button class="btn sm" data-act="weight-add">Sichern</button><button class="link muted" data-act="weigh">Abbrechen</button></div>`
     : `<div class="weigh"><div><b>${esc(wl.big)}</b><span>${esc(wl.sub)}</span></div><button class="btn sm" data-act="weigh">${tw ? "Ändern" : "Wiegen"}</button></div>`;
 
-  if (next && !d && isKraft(next)) out += `<div class="sec"><div class="sec-h"><span>Heute auf dem Plan</span><span>${next.exercises.length} Übungen</span></div><div class="group">${next.exercises.map(e => { const l = lastPerformance(e.name);
-    const lt = !l ? "noch kein Eintrag" : e.kind === "cardio" ? "zuletzt " + fmt(l.sets.reduce((a,x) => a + (num(x.w)||0), 0)) + " min" : "zuletzt " + kw(Math.max(...l.sets.map(x => num(x.w)||0))) + " kg";
-    return `<div class="row"><div class="main"><div class="t">${esc(e.name)}</div><div class="s">${lt}</div></div><span class="v">${targetStr(e)}</span></div>`; }).join("")}</div></div>`;
-
   if (S.sessions.length) {
     const vol = weekSessions(ws).reduce((a,s) => a + volume(s), 0), pv = weekSessions(addDays(ws,-7)).reduce((a,s) => a + volume(s), 0), st = streakWeeks();
     out += `<div class="sec"><div class="group stats two"><div class="stat"><span class="k">Bewegt diese Woche</span><span class="v">${vol >= 1000 ? fmt(vol/1000,1) + "<small>t</small>" : fmt(vol) + "<small>kg</small>"}</span><span class="k">${pv ? "letzte Woche " + fmt(pv/1000,1) + " t" : ""}</span></div>
