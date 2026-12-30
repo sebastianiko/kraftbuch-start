@@ -1428,88 +1428,80 @@ body.locked {
   padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 84px);
 }
 .hero {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: min(522px, 62vh);
-  min-height: min(522px, 62svh);
-  padding: calc(env(safe-area-inset-top, 0px) + 22px) 24px 56px;
-  background: var(--pl);
-  color: var(--pi);
-}
-.hero > * {
-  position: relative;
-}
-.hero .disc {
-  position: absolute;
-  right: -290px;
-  top: -214px;
-  width: 620px;
-  height: 620px;
-}
-.hero .ring {
-  fill: color-mix(in srgb, var(--pl) 92%, #000);
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) 20px 0;
 }
 .hero .date {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .hero .sync {
   margin-top: 6px;
-  align-self: flex-start;
-  color: inherit;
 }
-.hero .sync i {
-  background: currentColor;
+.hero .unit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 34px;
+}
+.hero .disc {
+  flex: none;
+  width: 64px;
+  height: 64px;
 }
 .hero h1 {
-  margin: auto 0 0;
-  padding-top: 28px;
-  font-size: 58px;
-  line-height: 0.95;
+  min-width: 0;
+  margin: 0;
+  font-size: calc((min(100vw, 420px) - 126px) * 0.144);
+  line-height: 1;
   font-weight: 850;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .hero h1.long {
-  font-size: 42px;
+  font-size: 29px;
 }
 .hero .say {
-  margin: 14px 0 0;
-  max-width: 330px;
+  margin: 18px 0 0;
   font-size: 17px;
   line-height: 1.4;
-  font-weight: 500;
+  color: var(--fg-2);
 }
 .hero .go {
   display: flex;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 .hero .btn {
   flex: 1;
-  min-height: 62px;
-  border-radius: 31px;
-  background: var(--pi);
-  color: var(--pb);
+  min-height: 60px;
+  border-radius: 30px;
   font-size: 19px;
 }
-.hero .btn.ghost {
-  background: transparent;
-  border: 2px solid var(--pi);
-  color: var(--pi);
+.hero .btn.ghost,
+.hero .swap-btn {
+  background: var(--surface-2);
+  color: var(--fg);
 }
 .hero .swap-btn {
   flex: none;
-  width: 62px;
-  height: 62px;
-  border: 2px solid var(--pi);
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   display: grid;
   place-items: center;
+}
+.screen[data-view="heute"] .panel {
+  margin-top: 0;
+  padding-top: 24px;
+  border-radius: 0;
+}
+.blk {
+  padding: 12px 14px 14px;
+  border-radius: 24px;
+  background: var(--surface);
 }
 .panel {
   position: relative;
@@ -1572,8 +1564,10 @@ body.locked {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 16px;
-  min-height: 56px;
+  margin-top: 12px;
+  padding: 16px 16px 16px 18px;
+  border-radius: 24px;
+  background: var(--surface);
 }
 .weigh b {
   display: block;
@@ -1616,16 +1610,11 @@ body.locked {
   text-align: right;
 }
 @media (max-height: 700px) {
-  .hero h1 {
-    font-size: 48px;
-    padding-top: 16px;
-  }
-  .hero .say {
-    font-size: 16px;
-    margin-top: 10px;
+  .hero .unit {
+    margin-top: 22px;
   }
   .hero .go {
-    margin-top: 14px;
+    margin-top: 18px;
   }
 }
 .ex-q {
@@ -1965,6 +1954,12 @@ body.asking {
   right: calc(50% - 26px);
 }
 @media (max-width: 340px) {
+  .blk {
+    padding: 12px 8px 14px;
+  }
+  .wd small {
+    font-size: 11px;
+  }
   h1.large {
     font-size: 34px;
   }
@@ -2341,23 +2336,22 @@ function vHeute(){
     go = btn("Training starten", `data-act="start" data-id="${esc(next.id)}"`) + `<button class="swap-btn" ${pick} aria-label="Andere Einheit wählen">${ICON.swap}</button>`;
   } else if (units.length) { title = "Geschafft"; say = units.map(u => u.t.name).join(" und ") + " erledigt. " + tmr; go = btn("Noch eine Einheit", pick); }
   else { title = "Heute frei"; say = "Erhol dich gut. " + tmr; go = btn("Trotzdem trainieren", pick); }
-  let out = `<div class="hero"><svg class="disc" viewBox="0 0 620 620" aria-hidden="true"><circle class="ring" cx="310" cy="310" r="308"/><circle cx="310" cy="310" r="276" fill="var(--pl)"/><circle class="ring" cx="310" cy="310" r="178"/><circle cx="310" cy="310" r="104" fill="#14130F"/><circle cx="310" cy="310" r="88" fill="#C9CCD1"/><circle cx="310" cy="310" r="38" fill="#14130F"/></svg>
-    <p class="date">${esc(now.toLocaleDateString("de-DE", {weekday:"long"}))},<br>${esc(now.toLocaleDateString("de-DE", {day:"numeric", month:"long"}))}</p>${syncPill()}
-    <h1${title.length > 15 ? ' class="long"' : ""}>${hyph(title)}</h1>${say ? `<p class="say">${esc(say)}</p>` : ""}${go ? `<div class="go">${go}</div>` : ""}</div><div class="panel">`;
+  let out = `<div class="hero"><p class="date">${esc(now.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"}))}</p>${syncPill()}
+    <div class="unit"><svg class="disc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--acc)"/><circle cx="50" cy="50" r="33" fill="none" stroke="#14130F" stroke-opacity=".18" stroke-width="5"/><circle cx="50" cy="50" r="13" fill="#14130F"/></svg><h1${title.length > 13 ? ' class="long"' : ""}>${hyph(title)}</h1></div>${say ? `<p class="say">${esc(say)}</p>` : ""}${go ? `<div class="go">${go}</div>` : ""}</div><div class="panel">`;
   if (!S.ready) return out + '<div class="skel"></div></div>';
 
   // Woche (‹ › oder wischen)
   const off = S.weekOff, vs = addDays(ws, 7 * off), mode = weekMode(vs), missed = weekMissed(vs);
   const sel = S.selDay && S.selDay >= iso(vs) && S.selDay < iso(addDays(vs, 7)) ? S.selDay : null;
   const wkName = off === 0 ? "Diese Woche" : off === 1 ? "Nächste Woche" : off === -1 ? "Letzte Woche" : vs.toLocaleDateString("de-DE", {day:"numeric", month:"short"}) + " – " + addDays(vs, 6).toLocaleDateString("de-DE", {day:"numeric", month:"short"});
-  out += `<div class="wk-h"><div><h2>${esc(wkName)}</h2></div>${off ? '<button class="back" data-act="wk" data-d="0">Heute</button>' : ""}<button data-act="wk" data-d="-1" aria-label="Vorherige Woche">‹</button><button data-act="wk" data-d="1" aria-label="Nächste Woche">›</button></div>
+  out += `<div class="blk"><div class="wk-h"><div><h2>${esc(wkName)}</h2></div>${off ? '<button class="back" data-act="wk" data-d="0">Heute</button>' : ""}<button data-act="wk" data-d="-1" aria-label="Vorherige Woche">‹</button><button data-act="wk" data-d="1" aria-label="Nächste Woche">›</button></div>
     <div class="week ${S.wkAnim}" id="week" style="margin-top:8px">${DAYS.map((k, i) => { const x = addDays(vs, i), ds = iso(x), u = dayUnits(x), ms = missed[ds] || [], past = ds < todayIso, isT = ds === todayIso;
-      return `<button class="wd ${isT ? "today" : ""} ${ds === sel ? "sel" : ""}" data-act="day" data-d="${ds}" aria-pressed="${ds === sel}" aria-label="${esc(x.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"}) + ": " + (u.length ? u.map(q => q.t.name + (q.ok ? ", erledigt" : ", geplant")).concat(ms.map(q => q.t.name + ", ausgelassen")).join("; ") : ms.length ? ms.map(q => q.t.name + ", ausgelassen").join("; ") : past ? "kein Training" : "frei"))}">${DAY_LABEL[i]}<small>${x.getDate()}.${x.getMonth() + 1}.</small>${dayDisc(u, isT, ms.length > 0)}</button>`; }).join("")}</div>${sel ? `<div class="group" style="margin-top:6px">${dayDetail(sel, todayIso)}</div>` : ""}`;
+      return `<button class="wd ${isT ? "today" : ""} ${ds === sel ? "sel" : ""}" data-act="day" data-d="${ds}" aria-pressed="${ds === sel}" aria-label="${esc(x.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"}) + ": " + (u.length ? u.map(q => q.t.name + (q.ok ? ", erledigt" : ", geplant")).concat(ms.map(q => q.t.name + ", ausgelassen")).join("; ") : ms.length ? ms.map(q => q.t.name + ", ausgelassen").join("; ") : past ? "kein Training" : "frei"))}">${DAY_LABEL[i]}<small>${x.getDate()}.${x.getMonth() + 1}.</small>${dayDisc(u, isT, ms.length > 0)}</button>`; }).join("")}</div>${sel ? `<div class="group" style="margin-top:6px">${dayDetail(sel, todayIso)}</div>` : ""}</div>`;
   S.wkAnim = "";
 
   // Gewicht
   const wl = weightLine(), tw = S.weights.find(w => w.date === todayIso);
-  out += S.weigh ? `<div class="weigh"><input class="inp n" id="w-input" inputmode="decimal" autocomplete="off" placeholder="z. B. 72,4" aria-label="Gewicht heute in kg" value="${tw ? esc(String(tw.kg).replace(".", ",")) : ""}"><button class="btn sm" data-act="weight-add">Sichern</button><button class="link muted" data-act="weigh">Abbrechen</button></div>`
+  out += S.weigh ? `<div class="weigh"><input class="inp n" id="w-input" inputmode="decimal" autocomplete="off" placeholder="72,4" aria-label="Gewicht heute in kg" value="${tw ? esc(String(tw.kg).replace(".", ",")) : ""}"><button class="btn sm" data-act="weight-add">Sichern</button><button class="link muted" data-act="weigh">Abbrechen</button></div>`
     : `<div class="weigh"><div><b>${esc(wl.big)}</b><span>${esc(wl.sub)}</span></div><button class="btn sm" data-act="weigh">${tw ? "Ändern" : "Wiegen"}</button></div>`;
 
   return out + "</div>";
